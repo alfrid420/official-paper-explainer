@@ -534,7 +534,12 @@ def groq_chat(messages):
         "https://api.groq.com/openai/v1/chat/completions",
         data=body,
         headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + key},
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) "
+                               "AppleWebKit/537.36 (KHTML, like Gecko) "
+                               "Chrome/126.0 Safari/537.36 "
+                               "official-paper-explainer/1.0",
+                 "Accept": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=45) as resp:
         data = json.loads(resp.read().decode())
