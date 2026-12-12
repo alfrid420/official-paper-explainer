@@ -786,64 +786,35 @@ function fallbackCopy(text, done) {
 
 $("printBtn").onclick = function () { window.print(); };
 
+var currentAudio = null;
 $("listenBtn").onclick = function () {
   if (!currentResult) return;
-  if (!("speechSynthesis" in window)) {
-    actionStatus("Read-aloud is not supported in this browser.");
-    return;
-  }
-  var langCode = SPEECH_LANG[currentLanguage] || "en-IN";
-  var prefix = langCode.split("-")[0];
-  function speakNow() {
-    window.speechSynthesis.cancel();
-    var voices = window.speechSynthesis.getVoices();
-    var voice = null;
-    for (var i = 0; i < voices.length; i++) {
-      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix) === 0) {
-        voice = voices[i]; break;
-      }
-    }
-    if (!voice && currentLanguage !== "English") {
-      actionStatus("No " + currentLanguage + " voice on this device. " +
-        "Install it in your phone/computer speech settings, then try again.");
-      return;
-    }
-    // Speak only the translated text: next action + explanation.
-    // (Title/key-fact labels can be English and made it sound English.)
-    var text = [currentResult.next_action || "", currentResult.explanation || ""]
-      .join(". ");
-    var chunks = text.match(/[^.!?।]+[.!?।]?/g) || [text];
-    var done = 0;
-    chunks.forEach(function (chunk) {
-      if (!chunk.trim()) return;
-      var utter = new SpeechSynthesisUtterance(chunk.trim());
-      utter.lang = langCode;
-      utter.rate = 0.95;
-      if (voice) utter.voice = voice;
-      utter.onend = utter.onerror = function () {
-        done++;
-        if (done >= chunks.length) {
-          $("stopBtn").classList.add("hidden");
-          actionStatus("");
-        }
-      };
-      window.speechSynthesis.speak(utter);
-    });
+  var text = [currentResult.next_action || "", currentResult.explanation || ""]
+    .join(". ");
+  actionStatus("Preparing " + currentLanguage + " audio...");
+  fetch("/api/speak", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: text, language: currentLanguage })
+  }).then(function (r) {
+    if (!r.ok) throw new Error("speak failed");
+    return r.blob();
+  }).then(function (blob) {
+    if (currentAudio) currentAudio.pause();
+    currentAudio = new Audio(URL.createObjectURL(blob));
+    currentAudio.onended = function () {
+      $("stopBtn").classList.add("hidden");
+      actionStatus("");
+    };
+    currentAudio.play();
     $("stopBtn").classList.remove("hidden");
     actionStatus("Reading aloud in " + currentLanguage + "...");
-  }
-  // Voices load asynchronously in Chrome; wait for them first.
-  if (window.speechSynthesis.getVoices().length === 0) {
-    window.speechSynthesis.onvoiceschanged = function () {
-      window.speechSynthesis.onvoiceschanged = null;
-      speakNow();
-    };
-    setTimeout(speakNow, 600);
-  } else {
-    speakNow();
-  }
+  }).catch(function () {
+    actionStatus("Read-aloud failed. Please try again.");
+  });
 };
 $("stopBtn").onclick = function () {
+  if (currentAudio) currentAudio.pause();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   $("stopBtn").classList.add("hidden");
   actionStatus("");

@@ -846,6 +846,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(chat_document(data.get("text", ""),
                                                     data.get("question", ""),
                                                     data.get("language", "English")))
+            if self.path == "/api/speak":
+                audio = speak_text(data.get("text", ""), data.get("language", "English"))
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/mpeg")
+                self.send_header("Content-Length", str(len(audio)))
+                self.end_headers()
+                self.wfile.write(audio)
+                return
             if self.path == "/api/extract":
                 raw = base64.b64decode(data.get("data", ""))
                 text = extract_text(data.get("filename", ""), raw)
@@ -857,6 +865,38 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"error": str(e)}, 400)
         except Exception:
             return self.send_json({"error": "Something went wrong. Please try again."}, 500)
+
+
+TTS_VOICES = {
+    "English": "en-IN-NeerjaNeural",
+    "Hindi": "hi-IN-SwaraNeural",
+    "Telugu": "te-IN-ShrutiNeural",
+    "Tamil": "ta-IN-PallaviNeural",
+    "Bengali": "bn-IN-TanishaaNeural",
+}
+
+
+def speak_text(text, language="English"):
+    """Server-side read-aloud in the chosen language (Edge TTS voices),
+    so audio language never depends on voices installed on the device."""
+    import asyncio
+    text = clean_text(text)[:1500]
+    if not text:
+        raise ValueError("Nothing to read aloud yet.")
+    voice = TTS_VOICES.get(language, TTS_VOICES["English"])
+    import edge_tts
+
+    async def collect():
+        chunks = []
+        async for chunk in edge_tts.Communicate(text, voice).stream():
+            if chunk["type"] == "audio":
+                chunks.append(chunk["data"])
+        return b"".join(chunks)
+
+    audio = asyncio.run(collect())
+    if not audio:
+        raise ValueError("Read-aloud failed. Please try again.")
+    return audio
 
 
 if __name__ == "__main__":
