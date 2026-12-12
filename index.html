@@ -295,6 +295,10 @@
       -webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 #checklist input[type=checkbox]{width:14px;height:14px;accent-color:#111;flex:none}
+.mini-label{font-size:15px;font-weight:700;margin:0 0 12px;color:#111}
+.safety{font-size:12.5px!important;margin-top:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{padding-bottom:22px}
+.force-hidden{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
@@ -311,7 +315,6 @@
     </div>
     <div class="brand">Official Paper Explainer
       <small>Simple words · Your language · Free</small></div>
-    <div class="ref" aria-hidden="true">Free · For every Indian</div>
     <div class="font-toggle">
       <button id="fontSmall" aria-label="Smaller text">A−</button>
       <button id="fontBig" aria-label="Bigger text">A+</button>
@@ -321,25 +324,15 @@
 
 <main>
   <div class="hero">
-    <div class="badges">
-      <span class="badge"><span class="dot"></span>Explains in 5 languages</span>
-      <span class="badge">Free · No sign-up</span>
-    </div>
     <h1>Any official paper.<br>Explained in <span class="accent">your language.</span></h1>
     <p>Bills, notices and agreements — <b>key facts, deadlines and risky clauses</b> in simple words. Hindi, Telugu, Tamil, Bengali and English.</p>
-    <div class="hero-cta">
-      <a class="btn-yellow" href="#inputCard">Explain my paper</a>
-      <a class="btn-white" href="#samples">Try a sample</a>
-    </div>
   </div>
 
   <section class="card" id="inputCard">
-    <div class="step"><span class="step-num">1</span>
-      <div><h2>Language</h2></div></div>
+    <h2 class="mini-label">Language</h2>
     <div class="pills" id="langPills"></div>
 
-    <div class="step" style="margin-top:34px"><span class="step-num">2</span>
-      <div><h2>Your paper</h2></div></div>
+    
 
     <div class="drop-card">
       <span class="drop-tag">Universal drop</span>
@@ -369,17 +362,15 @@
       <div class="privacy"><span class="dot"></span>Your paper stays private — explained only for you</div>
     </div>
 
-    <div class="quick-label">Quick actions — try a sample</div>
+    <div class="quick-label">Try a sample</div>
     <div class="samples" id="samples"></div>
     <div class="or">or</div>
 
-    <div class="step" style="margin-top:30px;margin-bottom:0"><span class="step-num">3</span>
-      <div><h2>Explain</h2></div></div>
     <button class="big-btn" id="explainBtn">Explain this paper</button>
     <div id="status" role="status"></div>
   </section>
 
-  <section class="card empty" id="emptyState">
+  <section class="card empty hidden" id="emptyState">
     <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#71808f"
          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -421,18 +412,9 @@
           <summary>Checklist</summary>
           <div class="fold-body"><div id="checklist"></div></div>
         </details>
-        <details class="fold" id="ignoredWrap">
-          <summary>If you ignore it</summary>
-          <div class="fold-body"><div class="ignored-card" id="ifIgnored"></div></div>
-        </details>
-        <details class="fold" id="glossaryWrap">
-          <summary>Hard words</summary>
-          <div class="fold-body"><div id="glossary"></div></div>
-        </details>
-        <details class="fold" id="riskyWrap">
-          <summary>Careful words</summary>
-          <div class="fold-body"><div id="risky"></div></div>
-        </details>
+        <div class="hidden force-hidden" id="ignoredWrap"><div id="ifIgnored"></div></div>
+        <div class="hidden force-hidden" id="glossaryWrap"><div id="glossary"></div></div>
+        <div class="hidden force-hidden" id="riskyWrap"><div id="risky"></div></div>
       </aside>
     </div>
 
@@ -449,8 +431,7 @@
   </section>
 
   <section class="card hidden" id="chatSection">
-    <div class="step" style="margin-bottom:8px">
-      <div><h2>Ask this paper</h2></div></div>
+    <h2 class="mini-label">Ask this paper</h2>
     <div class="suggest" id="suggest"></div>
     <div class="chat-row">
       <input id="question" type="text" placeholder="Ask a question">
@@ -461,8 +442,7 @@
 </main>
 
 <footer>
-  <div>Explanation only — not legal advice.</div>
-  <div style="margin-top:6px">Made for Edvinci AI Hackathon 2026 • PS-03</div>
+  <div>Explanation only — not legal advice. · Edvinci AI Hackathon 2026 · PS-03</div>
 </footer>
 
 <script>
