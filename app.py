@@ -662,6 +662,8 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
         letters = [c for c in sample if c.isalpha()]
         if letters and sum(1 for c in letters if ord(c) > 127) / len(letters) < 0.3:
             raise ValueError("AI reply fields not in " + language)
+    if isinstance(result.get("explanation"), str):
+        result["explanation"] = result["explanation"].replace("\\n", "\n")
     result.setdefault("title", guess_title(text))
     if result.get("doc_type") not in DOC_TYPES:
         result["doc_type"] = detect_doc_type(text)
