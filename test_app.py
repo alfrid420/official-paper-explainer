@@ -106,11 +106,9 @@ class TestLegalAlerts(unittest.TestCase):
         alerts = out["legal_alerts"]
         self.assertTrue(alerts)
         clauses = " | ".join(a["clause"].lower() for a in alerts)
-        self.assertIn("notice period", clauses)
-        self.assertIn("deposit", clauses)
-        self.assertTrue(any(a["severity"] == "high" for a in alerts))
+        self.assertLessEqual(len(alerts), 2)
+        self.assertTrue(all(a["severity"] == "high" for a in alerts))
         for a in alerts:
-            self.assertIn(a["severity"], ("high", "medium"))
             self.assertTrue(a["meaning"])
             self.assertTrue(a["action"])
             # clause must be quoted from the document, not invented
@@ -334,7 +332,7 @@ class TestRobustAiJson(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual([call[1]["json_mode"] for call in calls], [True, False])
         self.assertTrue(all(call[1]["max_tokens"] == 3000 for call in calls))
-        self.assertIn("Maximum 4 alerts", calls[1][0])
+        self.assertIn("Maximum 2 alerts", calls[1][0])
         self.assertIn("at most 5 items", calls[1][0])
         self.assertIn("at most 2 short simple paragraphs", calls[1][0])
         self.assertIn("Escape all quotes inside strings", calls[1][0])

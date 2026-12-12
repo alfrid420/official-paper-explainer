@@ -113,11 +113,9 @@ def find_legal_alerts(text):
                     "action": action,
                 })
                 break  # one alert per sentence, highest-priority category first
-        if len(alerts) >= 6:
-            break
     # High severity first, keeping document order inside each level.
-    alerts.sort(key=lambda a: 0 if a["severity"] == "high" else 1)
-    return alerts[:6]
+    alerts = [a for a in alerts if a["severity"] == "high"]
+    return alerts[:2]
 
 
 STOPWORDS = set(
@@ -589,7 +587,7 @@ def parse_json_reply(reply):
 
 
 def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
-    max_alerts = 4 if compact else 6
+    max_alerts = 2
     max_glossary = 5 if compact else 10
     explanation_size = "at most 2 short simple paragraphs" if compact else "2-4 short simple paragraphs"
     document_limit = 9000 if compact else 12000
@@ -677,8 +675,10 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
     for a in alerts[:max_alerts]:
         if not isinstance(a, dict) or not a.get("clause"):
             continue
+        if str(a.get("severity", "")).lower() != "high":
+            continue
         clean_alerts.append({
-            "severity": "high" if str(a.get("severity", "")).lower() == "high" else "medium",
+            "severity": "high",
             "clause": str(a["clause"]),
             "meaning": str(a.get("meaning", "")),
             "action": str(a.get("action", "")),
