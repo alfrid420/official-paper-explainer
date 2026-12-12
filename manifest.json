@@ -1,0 +1,12 @@
+{
+  "name": "Official Paper Explainer",
+  "short_name": "Paper Explainer",
+  "description": "Official paper, simple words — in your language",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf6ec",
+  "theme_color": "#7c3f21",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
