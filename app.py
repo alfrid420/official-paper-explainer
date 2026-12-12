@@ -597,9 +597,11 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
         "You explain official papers to ordinary people in very simple words.\n"
         "Use ONLY facts from the document below. Never invent a date, amount, "
         "name or rule. If a fact is missing, write \"Not mentioned\".\n"
-        "Write the explanation, key fact labels/values, checklist, risky-term "
-        "meanings, legal-alert meanings/actions, next_action, if_ignored "
-        "and glossary meanings in " + language +
+        "Write EVERY text field in " + language + ": explanation, key fact "
+        "labels and values, checklist, risky-term meanings, legal-alert "
+        "meanings and actions, next_action, if_ignored and glossary "
+        "meanings. Only exact clause quotes and amounts/dates stay as in "
+        "the document. Do not leave any field in English. Language: " + language +
         " (keep amounts and dates as they are).\n"
         "Also find legal_alerts: clauses in the document that can legally or "
         "financially affect the person — penalties, eviction/termination, "
@@ -653,6 +655,13 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
         raise ValueError("AI reply missing explanation")
     if not isinstance(result.get("key_facts"), list) or not result["key_facts"]:
         raise ValueError("AI reply missing key_facts")
+    if language != "English":
+        sample = str(result.get("next_action", "")) + " " + " ".join(
+            str(a.get("meaning", "")) for a in result.get("legal_alerts", [])
+            if isinstance(a, dict))
+        letters = [c for c in sample if c.isalpha()]
+        if letters and sum(1 for c in letters if ord(c) > 127) / len(letters) < 0.3:
+            raise ValueError("AI reply fields not in " + language)
     result.setdefault("title", guess_title(text))
     if result.get("doc_type") not in DOC_TYPES:
         result["doc_type"] = detect_doc_type(text)

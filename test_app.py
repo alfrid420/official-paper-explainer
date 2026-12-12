@@ -307,7 +307,7 @@ class TestRobustAiJson(unittest.TestCase):
         valid = json.dumps({
             "title": "Agreement",
             "doc_type": "Rent agreement",
-            "next_action": "Read the alerts before signing.",
+            "next_action": "సంతకం చేసే ముందు హెచ్చరికలు చదవండి.",
             "if_ignored": "The paper does not say what happens if you ignore it.",
             "glossary": [],
             "explanation": "Simple explanation.",
