@@ -655,6 +655,8 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
         raise ValueError("AI reply missing key_facts")
     if language != "English":
         sample = str(result.get("explanation", "")) + " " + str(result.get("next_action", "")) + " " + " ".join(
+            str(f.get("label", "")) for f in result.get("key_facts", [])
+            if isinstance(f, dict)) + " " + " ".join(
             str(a.get("meaning", "")) for a in result.get("legal_alerts", [])
             if isinstance(a, dict))
         letters = [c for c in sample if c.isalpha()]
@@ -704,7 +706,7 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
     return result
 
 
-def chat_with_llm(text, question, language):
+def chat_with_llm(text, question, language, model=None):
     prompt = (
         "Answer the question using ONLY the document below. Never invent facts. "
         "If the answer is not in the document, reply exactly: "
@@ -713,7 +715,7 @@ def chat_with_llm(text, question, language):
         "new line write Quote: \"<the exact line from the document you used>\"\n\n"
         "DOCUMENT:\n" + text[:12000] + "\n\nQUESTION: " + question
     )
-    reply = groq_chat([{"role": "user", "content": prompt}]).strip()
+    reply = groq_chat([{"role": "user", "content": prompt}], model=model).strip()
     quote = ""
     m = re.search(r'Quote:\s*"([^"]+)"', reply)
     if m:
@@ -759,10 +761,17 @@ def chat_document(text, question, language="English"):
     if language not in LANGUAGES:
         language = "English"
     if os.environ.get("GROQ_API_KEY", "").strip():
-        try:
-            return chat_with_llm(text, question, language)
-        except Exception:
-            pass
+        for model in (None, "openai/gpt-oss-20b", None):
+            try:
+                out = chat_with_llm(text, question, language, model=model)
+                if language != "English" and "not mentioned" not in out["answer"].lower():
+                    body = out["answer"].split("Quote:")[0]
+                    letters = [c for c in body if c.isalpha()]
+                    if letters and sum(1 for c in letters if ord(c) > 127) / len(letters) < 0.3:
+                        continue
+                return out
+            except Exception:
+                continue
     return chat_fallback(text, question, language)
 
 
