@@ -159,3 +159,12 @@ python3 -m unittest -v
 - Read-aloud depends on the voices installed in the user's browser; some
   phones may not have a Telugu/Tamil/Bengali voice and will fall back to
   a default voice.
+
+## UI design
+
+Calm, professional, mobile-first interface: deep ink + warm paper background
+with a single teal accent. A clear 1-2-3 step flow (language → add paper →
+explain), paste/upload tabs, and progressive disclosure in results — next
+action, explanation, key facts and legal alerts first; checklist, ignore
+consequences, glossary and careful words in collapsible sections. Large tap
+targets, font-size toggle, reduced-motion support, and print-friendly output.

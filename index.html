@@ -3,234 +3,338 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Official Paper Explainer — Sarkari Kagaz, Simple Words</title>
-<meta name="theme-color" content="#7c3f21">
+<title>Official Paper Explainer — Official paper, simple words</title>
+<meta name="theme-color" content="#0f2a3d">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: #fdf6ec; color: #33261a; font-size: 18px; line-height: 1.55;
+  :root{
+    --ink:#16283a; --ink-soft:#43566b; --muted:#71808f;
+    --paper:#f6f3ec; --card:#ffffff; --line:#e6e0d2;
+    --accent:#0e7c6b; --accent-dark:#0a5f52; --accent-tint:#e7f3f0;
+    --red:#b3261e; --red-tint:#fdf0ef; --amber:#9a5b00; --amber-tint:#fdf6e7;
+    --radius:20px; --shadow:0 10px 30px rgba(22,40,58,.07);
   }
-  header {
-    background: #7c3f21; color: #fff8ee; padding: 26px 18px 20px; text-align: center;
-  }
-  header h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; }
-  header p { margin: 0; font-size: 17px; opacity: .92; }
-  main { max-width: 760px; margin: 0 auto; padding: 18px 14px 48px; }
-  section {
-    background: #fffdf8; border: 1px solid #ecd9bd; border-radius: 16px;
-    padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(124,63,33,.07);
-  }
-  h2 { margin: 0 0 12px; font-size: 21px; color: #7c3f21; }
-  .pills { display: flex; flex-wrap: wrap; gap: 9px; }
-  .pill {
-    border: 2px solid #d9b98a; background: #fff; color: #5b3a22;
-    padding: 9px 18px; border-radius: 999px; font-size: 17px; cursor: pointer;
-  }
-  .pill.active { background: #7c3f21; border-color: #7c3f21; color: #fff8ee; font-weight: 700; }
-  .samples { display: grid; gap: 11px; }
-  .sample {
-    text-align: left; border: 2px solid #ecd9bd; background: #fdf6ec; border-radius: 13px;
-    padding: 14px 16px; cursor: pointer; font-size: 17px; color: #33261a; width: 100%;
-  }
-  .sample b { display: block; font-size: 19px; color: #7c3f21; margin-bottom: 2px; }
-  .sample.active { border-color: #7c3f21; background: #fbeed3; }
-  textarea {
-    width: 100%; min-height: 150px; font-size: 17px; line-height: 1.5; padding: 13px;
-    border: 2px solid #d9b98a; border-radius: 12px; background: #fff; color: #33261a;
-    font-family: inherit; resize: vertical;
-  }
-  .row { display: flex; flex-wrap: wrap; gap: 11px; align-items: center; margin-top: 13px; }
-  .big-btn {
-    background: #b3541e; color: #fff; border: none; border-radius: 13px;
-    padding: 15px 30px; font-size: 20px; font-weight: 700; cursor: pointer; flex: 1;
-    min-width: 200px;
-  }
-  .big-btn:disabled { opacity: .55; cursor: wait; }
-  .file-label {
-    border: 2px dashed #b3541e; color: #7c3f21; border-radius: 13px;
-    padding: 13px 18px; font-size: 16px; font-weight: 600; cursor: pointer; background: #fff;
-  }
-  #status { margin-top: 12px; font-size: 16px; min-height: 24px; }
-  #status.error { color: #a11; font-weight: 600; }
-  .hidden { display: none; }
-  #resultTitle { font-size: 24px; margin-bottom: 8px; }
-  #explanation { white-space: pre-wrap; font-size: 19px; }
-  table { width: 100%; border-collapse: collapse; font-size: 17px; }
-  td { padding: 10px 8px; border-bottom: 1px solid #f0e0c6; vertical-align: top; }
-  td:first-child { font-weight: 700; color: #7c3f21; width: 42%; }
-  .check-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; font-size: 18px; }
-  .check-item input { width: 24px; height: 24px; margin-top: 2px; accent-color: #b3541e; flex-shrink: 0; }
-  .check-item.done span { text-decoration: line-through; opacity: .6; }
-  .risky {
-    background: #fdf0e6; border-left: 5px solid #d97b29; border-radius: 8px;
-    padding: 11px 14px; margin-bottom: 10px; font-size: 17px;
-  }
-  .risky b { color: #9a4a12; text-transform: capitalize; }
-  .legal-card {
-    border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; font-size: 17px;
-  }
-  .legal-card.high { background: #fdecea; border: 2px solid #c0392b; }
-  .legal-card.medium { background: #fff4e0; border: 2px solid #d97b29; }
-  .legal-badge {
-    display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .06em;
-    text-transform: uppercase; color: #fff; border-radius: 999px; padding: 3px 12px;
-    margin-bottom: 8px;
-  }
-  .legal-card.high .legal-badge { background: #c0392b; }
-  .legal-card.medium .legal-badge { background: #d97b29; }
-  .legal-clause { font-style: italic; background: rgba(255,255,255,.65);
-    border-left: 4px solid #b3541e; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; }
-  .legal-action { font-weight: 600; margin-top: 6px; }
-  .safety {
-    background: #f3ecdd; border-radius: 10px; padding: 12px 15px;
-    font-size: 16px; font-weight: 600; color: #5b3a22;
-  }
-  .engine { font-size: 14px; color: #8a7358; margin-top: 10px; }
-  .suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .suggest button {
-    border: 1.5px solid #d9b98a; background: #fdf6ec; border-radius: 999px;
-    padding: 8px 15px; font-size: 15px; cursor: pointer; color: #5b3a22;
-  }
-  .chat-row { display: flex; gap: 10px; }
-  .chat-row input {
-    flex: 1; font-size: 18px; padding: 13px; border: 2px solid #d9b98a;
-    border-radius: 12px; font-family: inherit; min-width: 0;
-  }
-  .chat-row button {
-    background: #7c3f21; color: #fff; border: none; border-radius: 12px;
-    padding: 0 24px; font-size: 18px; font-weight: 700; cursor: pointer;
-  }
-  .msg { margin-top: 14px; }
-  .msg .q { font-weight: 700; color: #7c3f21; }
-  .msg .a { white-space: pre-wrap; margin-top: 3px; }
-  .msg .quote {
-    margin-top: 7px; background: #fdf6ec; border-left: 4px solid #d9b98a;
-    padding: 8px 12px; font-size: 16px; font-style: italic;
-  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+    background:var(--paper);color:var(--ink);font-size:18px;line-height:1.6;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased}
+  body.fs-large{font-size:21px} body.fs-small{font-size:16px}
+  .hidden{display:none!important}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  button{font-family:inherit}
 
-  .badge-row { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; }
-  .doc-badge {
-    display: inline-block; background: #7c3f21; color: #fff8ee; font-size: 15px;
-    font-weight: 700; border-radius: 999px; padding: 5px 16px;
-  }
-  .deadline-badge {
-    display: inline-block; font-size: 15px; font-weight: 800;
-    border-radius: 999px; padding: 5px 16px; color: #fff;
-  }
-  .deadline-badge.red { background: #c0392b; }
-  .deadline-badge.amber { background: #d97b29; }
-  .deadline-badge.green { background: #2e7d32; }
-  .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
-  .action-btn {
-    border: 2px solid #b3541e; background: #fff; color: #7c3f21; border-radius: 12px;
-    padding: 11px 18px; font-size: 16px; font-weight: 700; cursor: pointer;
-    text-decoration: none; display: inline-block;
-  }
-  .action-btn:active { background: #fbeed3; }
-  @media print {
-    body { background: #fff; font-size: 16px; }
-    header, footer, .action-row, #chatSection { display: none !important; }
-    main > section { display: none !important; }
-    main > section#result {
-      display: block !important; border: none; box-shadow: none;
-      padding: 0; margin: 0;
-    }
-    .legal-card, .risky, .safety, .doc-badge, .deadline-badge, .legal-badge, .next-action, .ignored-card {
-      -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    }
-  }
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;
+    align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:11px;background:var(--ink);
+    display:grid;place-items:center;flex-shrink:0}
+  .brand{min-width:0;font-weight:800;font-size:18px;letter-spacing:-.01em;line-height:1.2}
+  .brand small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+  .font-toggle{margin-left:auto;display:flex;gap:6px}
+  .font-toggle button{border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    border-radius:999px;padding:7px 15px;font-size:15px;font-weight:700;cursor:pointer;
+    min-height:40px}
+  .font-toggle button:hover{border-color:var(--accent);color:var(--accent-dark)}
 
-  /* ---- final polish ---- */
-  header .tagline { font-size: 19px; font-weight: 600; }
-  .font-toggle { margin-top: 14px; display: flex; gap: 9px; justify-content: center; }
-  .font-toggle button {
-    background: rgba(255,248,238,.15); color: #fff8ee; border: 2px solid rgba(255,248,238,.7);
-    border-radius: 999px; padding: 6px 18px; font-size: 16px; font-weight: 700; cursor: pointer;
+  main{max-width:860px;margin:0 auto;padding:34px 20px 56px}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center;padding:14px 6px 30px}
+  .hero h1{margin:0 0 10px;font-size:clamp(30px,6vw,44px);line-height:1.15;
+    letter-spacing:-.02em;font-weight:800}
+  .hero h1 .accent{color:var(--accent)}
+  .hero p{margin:0 auto;max-width:560px;color:var(--ink-soft);font-size:18px}
+
+  /* ---------- cards & steps ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px;margin-bottom:20px}
+  .step{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+  .step-num{width:32px;height:32px;border-radius:50%;background:var(--accent-tint);
+    color:var(--accent-dark);font-weight:800;font-size:16px;display:grid;
+    place-items:center;flex-shrink:0}
+  .step h2{margin:0;font-size:20px;font-weight:750;letter-spacing:-.01em}
+  .step p{margin:2px 0 0;color:var(--muted);font-size:15px}
+  .hint{color:var(--muted);font-size:15px;margin:0 0 14px}
+
+  /* language pills */
+  .pills{display:flex;flex-wrap:wrap;gap:9px}
+  .pill{border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);
+    padding:11px 22px;border-radius:999px;font-size:17px;font-weight:600;cursor:pointer;
+    min-height:48px;transition:border-color .15s,background .15s,color .15s}
+  .pill:hover{border-color:var(--accent)}
+  .pill.active{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* sample cards */
+  .samples{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .sample{text-align:left;border:1.5px solid var(--line);background:#fdfcF8;
+    border-radius:16px;padding:18px;cursor:pointer;color:var(--ink);font-size:15px;
+    line-height:1.45;transition:border-color .15s,transform .15s,box-shadow .15s}
+  .sample b{display:block;font-size:17px;margin-bottom:5px;letter-spacing:-.01em}
+  .sample:hover{border-color:var(--accent);transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(22,40,58,.08)}
+  .sample.active{border-color:var(--accent);background:var(--accent-tint)}
+  .or{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:14px;
+    font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 18px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* tabs */
+  .tabs{display:flex;background:#efe9db;border-radius:13px;padding:5px;gap:5px;
+    margin-bottom:16px}
+  .tabs button{flex:1;border:none;background:transparent;color:var(--ink-soft);
+    font-size:16px;font-weight:700;padding:12px;border-radius:9px;cursor:pointer;
+    min-height:48px}
+  .tabs button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(22,40,58,.10)}
+  textarea{width:100%;min-height:150px;font-size:17px;line-height:1.55;padding:16px;
+    border:1.5px solid var(--line);border-radius:14px;background:#fdfcf8;color:var(--ink);
+    font-family:inherit;resize:vertical}
+  textarea:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-tint)}
+  .upload-box{border:2px dashed #cbbfa5;border-radius:14px;padding:34px 20px;
+    text-align:center;background:#fdfcf8}
+  .upload-box p{margin:0 0 16px;color:var(--ink-soft);font-size:16px}
+  .file-label{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;
+    padding:14px 28px;font-size:16px;font-weight:700;cursor:pointer;min-height:52px}
+  .file-label:hover{background:#1e3a54}
+
+  .big-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:15px;
+    padding:18px 30px;font-size:20px;font-weight:800;cursor:pointer;margin-top:20px;
+    min-height:62px;transition:background .15s,transform .1s;
+    box-shadow:0 10px 24px rgba(14,124,107,.28)}
+  .big-btn:hover{background:var(--accent-dark)}
+  .big-btn:active{transform:scale(.99)}
+  .big-btn:disabled{opacity:.6;cursor:wait;box-shadow:none}
+  #status{margin-top:14px;font-size:16px;min-height:24px;color:var(--ink-soft)}
+  #status.error{background:var(--red-tint);color:var(--red);font-weight:600;
+    border-radius:12px;padding:13px 16px}
+
+  /* empty + loading states */
+  .empty{text-align:center;color:var(--muted);padding:38px 24px}
+  .empty svg{opacity:.5;margin-bottom:12px}
+  .empty p{margin:0;font-size:16px}
+  .skeleton{padding:26px}
+  .sk{border-radius:10px;background:linear-gradient(90deg,#ece5d5 25%,#f7f2e6 50%,#ece5d5 75%);
+    background-size:200% 100%;animation:shimmer 1.3s infinite;margin-bottom:14px}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .sk-line{height:18px}.sk-short{width:45%}.sk-mid{width:72%}.sk-hero{height:76px;border-radius:16px}
+  .skeleton p{color:var(--muted);font-size:16px;margin:6px 0 0;text-align:center}
+
+  /* ---------- results ---------- */
+  @keyframes reveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .reveal{animation:reveal .45s ease both}
+  #resultTitle{font-size:27px;margin:0 0 12px;letter-spacing:-.015em;line-height:1.25}
+  .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .doc-badge,.deadline-badge{display:inline-block;font-size:14px;font-weight:700;
+    border-radius:999px;padding:6px 15px}
+  .doc-badge{background:var(--accent-tint);color:var(--accent-dark)}
+  .deadline-badge.red{background:var(--red-tint);color:var(--red)}
+  .deadline-badge.amber{background:var(--amber-tint);color:var(--amber)}
+  .deadline-badge.green{background:var(--accent-tint);color:var(--accent-dark)}
+  .next-action{background:var(--accent);color:#fff;border-radius:16px;
+    padding:20px 22px;margin-bottom:24px;font-size:20px;font-weight:750;line-height:1.4}
+  .next-action small{display:block;font-size:13px;font-weight:800;letter-spacing:.09em;
+    text-transform:uppercase;opacity:.85;margin-bottom:5px}
+  body.fs-large .next-action,body.fs-large #explanation{font-size:23px}
+  body.fs-small #explanation{font-size:17px}
+  #explanation{white-space:pre-wrap;font-size:19px;line-height:1.7;color:#24384d}
+  .section-title{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:30px 0 14px}
+
+  /* key facts grid */
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:17px;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  td{padding:14px 18px;border-bottom:1px solid #efe9db;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even) td{background:#fdfcf8}
+  td:first-child{font-weight:700;color:var(--ink-soft);width:40%}
+
+  /* legal alerts */
+  .legal-card{border-radius:14px;padding:18px 20px;margin-bottom:12px;font-size:17px;
+    border:1px solid var(--line);border-left:5px solid var(--amber);background:#fff}
+  .legal-card.high{border-left-color:var(--red);background:var(--red-tint)}
+  .legal-card.medium{background:var(--amber-tint)}
+  .legal-badge{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;border-radius:999px;padding:4px 12px;margin-bottom:10px;
+    background:#fff;color:var(--amber);border:1px solid currentColor}
+  .legal-card.high .legal-badge{color:var(--red)}
+  .legal-clause{font-style:italic;color:var(--ink-soft);margin-bottom:9px}
+  .legal-action{font-weight:650;margin-top:7px}
+
+  /* collapsible sections */
+  details.fold{border:1px solid var(--line);border-radius:14px;margin-top:14px;
+    background:#fdfcf8;overflow:hidden}
+  details.fold summary{cursor:pointer;font-size:17px;font-weight:750;padding:17px 20px;
+    list-style:none;display:flex;align-items:center;gap:10px;min-height:56px}
+  details.fold summary::-webkit-details-marker{display:none}
+  details.fold summary::after{content:"+";margin-left:auto;font-size:24px;font-weight:400;
+    color:var(--muted);line-height:1}
+  details.fold[open] summary::after{content:"–"}
+  details.fold summary:hover{color:var(--accent-dark)}
+  .fold-body{padding:4px 20px 18px}
+  .ignored-card{font-size:17px;color:#5c2b28}
+  .check-item{display:flex;gap:13px;align-items:flex-start;padding:10px 0;font-size:18px;
+    cursor:pointer}
+  .check-item input{width:25px;height:25px;margin-top:2px;accent-color:var(--accent);
+    flex-shrink:0;cursor:pointer}
+  .check-item.done span{text-decoration:line-through;opacity:.55}
+  .risky{padding:10px 0;border-bottom:1px solid #efe9db;font-size:17px}
+  .risky:last-child{border-bottom:none}
+  .risky b{color:var(--amber);text-transform:capitalize}
+  .glossary-item{padding:10px 0;border-bottom:1px solid #efe9db;font-size:17px}
+  .glossary-item:last-child{border-bottom:none}
+  .glossary-item b{text-transform:capitalize}
+
+  /* quiet action row */
+  .action-row{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 4px;
+    padding-top:22px;border-top:1px solid var(--line)}
+  .action-btn{border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);
+    border-radius:999px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;min-height:46px}
+  .action-btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+  #actionStatus{font-size:15px;color:var(--muted);min-height:22px;margin-top:8px}
+  .safety{margin-top:20px;color:var(--ink-soft);font-size:15px;background:#f3efe4;
+    border-radius:12px;padding:14px 17px}
+  .engine{font-size:13px;color:var(--muted);margin-top:12px}
+
+  /* ---------- chat ---------- */
+  .suggest{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .suggest button{border:1.5px solid var(--line);background:#fdfcf8;border-radius:999px;
+    padding:10px 17px;font-size:15px;cursor:pointer;color:var(--ink-soft);min-height:44px}
+  .suggest button:hover{border-color:var(--accent);color:var(--accent-dark)}
+  .chat-row{display:flex;gap:10px}
+  .chat-row input{flex:1;font-size:18px;padding:15px 17px;border:1.5px solid var(--line);
+    border-radius:14px;font-family:inherit;min-width:0;background:#fdfcf8;color:var(--ink)}
+  .chat-row input:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-tint)}
+  .chat-row button{background:var(--ink);color:#fff;border:none;border-radius:14px;
+    padding:0 28px;font-size:17px;font-weight:750;cursor:pointer;min-height:56px}
+  .msg{margin-top:18px;padding:16px 18px;background:#fdfcf8;border:1px solid var(--line);
+    border-radius:14px}
+  .msg .q{font-weight:750}
+  .msg .a{white-space:pre-wrap;margin-top:5px;color:#24384d}
+  .msg .quote{margin-top:10px;border-left:4px solid var(--accent);padding:4px 0 4px 14px;
+    font-size:16px;font-style:italic;color:var(--ink-soft)}
+
+  footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 36px;
+    max-width:700px;margin:0 auto;line-height:1.6}
+
+  @media (max-width:640px){
+    main{padding:24px 14px 44px}
+    .card{padding:21px 18px}
+    .samples{grid-template-columns:1fr}
+    .hero{padding-bottom:24px}
+    td:first-child{width:46%}
+    .chat-row button{padding:0 20px}
+    .brand{font-size:16px}.brand small{display:none}
+    .font-toggle button{padding:6px 11px}
+    .topbar-in{padding:11px 14px;gap:9px}
+    .hero p{font-size:16px}
   }
-  :focus-visible { outline: 3px solid #b3541e; outline-offset: 2px; }
-  header :focus-visible { outline-color: #ffd9a8; }
-  .sample { transition: transform .15s ease, background .15s ease; }
-  .sample:hover { transform: translateY(-2px); background: #fbeed3; }
-  @keyframes reveal { from { opacity: 0; transform: translateY(14px); }
-                      to { opacity: 1; transform: none; } }
-  .reveal { animation: reveal .45s ease both; }
-  .next-action {
-    background: #2e7d32; color: #fff; border-radius: 14px;
-    padding: 16px 18px; margin-bottom: 16px; font-size: 20px; font-weight: 700;
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal,.sk{animation:none}
+    .sample,.big-btn{transition:none}
+    .sample:hover{transform:none}
   }
-  .next-action small { display: block; font-size: 14px; font-weight: 800;
-    letter-spacing: .07em; text-transform: uppercase; opacity: .9; margin-bottom: 4px; }
-  .ignored-card {
-    background: #fdecea; border: 2px solid #c0392b; border-radius: 12px;
-    padding: 14px 16px; font-size: 17px;
+  @media print{
+    body{background:#fff;font-size:16px}
+    .topbar,footer,.hero,.action-row,#chatSection,#emptyState,#skeleton,
+    #inputCard,.engine{display:none!important}
+    main{padding:0;max-width:none}
+    main>section{display:none!important}
+    main>section#result{display:block!important;border:none;box-shadow:none;
+      padding:0;margin:0}
+    details.fold{border:none;background:#fff}
+    details.fold>*:not(summary){display:block!important}
+    .legal-card,.next-action,.doc-badge,.deadline-badge,.safety{
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
-  .glossary-item { padding: 9px 0; border-bottom: 1px solid #f0e0c6; font-size: 17px; }
-  .glossary-item b { color: #7c3f21; text-transform: capitalize; }
-  body.fs-large { font-size: 21px; }
-  body.fs-large #explanation, body.fs-large .next-action { font-size: 23px; }
-  body.fs-large td, body.fs-large .check-item, body.fs-large .legal-card,
-  body.fs-large .ignored-card, body.fs-large .glossary-item { font-size: 20px; }
-  body.fs-small { font-size: 16px; }
-  body.fs-small #explanation { font-size: 17px; }
-  body.fs-small td, body.fs-small .check-item, body.fs-small .legal-card,
-  body.fs-small .ignored-card, body.fs-small .glossary-item { font-size: 15px; }
-  footer { text-align: center; color: #8a7358; font-size: 15px; padding: 0 18px 30px; }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
-// ------------------------------------------------------------ font size toggle
-function applyFontSize(mode) {
-  document.body.classList.remove("fs-small", "fs-large");
-  if (mode === "large") document.body.classList.add("fs-large");
-  if (mode === "small") document.body.classList.add("fs-small");
-  try { localStorage.setItem("paperFontSize", mode); } catch (e) {}
-}
-var savedFont = "normal";
-try { savedFont = localStorage.getItem("paperFontSize") || "normal"; } catch (e) {}
-applyFontSize(savedFont);
-$("fontBig").onclick = function () {
-  applyFontSize(document.body.classList.contains("fs-large") ? "normal" : "large");
-};
-$("fontSmall").onclick = function () {
-  applyFontSize(document.body.classList.contains("fs-small") ? "normal" : "small");
-};
-</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
-<header>
-  <h1>📄 Official Paper Explainer</h1>
-  <p class="tagline">Official paper, simple words — in your language</p>
-  <p>Government notice, bill or agreement, explained clearly for your family.</p>
-  <div class="font-toggle">
-    <button id="fontSmall" aria-label="Smaller text">A−</button>
-    <button id="fontBig" aria-label="Bigger text">A+</button>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/>
+      </svg>
+    </div>
+    <div class="brand">Official Paper Explainer
+      <small>Simple words, in your language</small></div>
+    <div class="font-toggle">
+      <button id="fontSmall" aria-label="Smaller text">A−</button>
+      <button id="fontBig" aria-label="Bigger text">A+</button>
+    </div>
   </div>
-</header>
+</div>
 
 <main>
-  <section>
-    <h2>1. Choose your language</h2>
+  <div class="hero">
+    <h1>Any official paper,<br><span class="accent">explained simply.</span></h1>
+    <p>Government notice, bill or agreement — understand what it says,
+       what it costs, and what you must do. In 5 Indian languages.</p>
+  </div>
+
+  <section class="card" id="inputCard">
+    <div class="step"><span class="step-num">1</span>
+      <div><h2>Choose your language</h2></div></div>
     <div class="pills" id="langPills"></div>
-  </section>
 
-  <section>
-    <h2>2. Add your paper</h2>
-    <p style="margin-top:0">Tap a sample paper to try instantly, or add your own below.</p>
+    <div class="step" style="margin-top:34px"><span class="step-num">2</span>
+      <div><h2>Add your paper</h2>
+      <p>Try a sample, or add your own below.</p></div></div>
     <div class="samples" id="samples"></div>
-    <p style="margin:16px 0 8px"><b>Or paste the paper text here:</b></p>
-    <textarea id="paperText" placeholder="Paste the full text of the notice, bill or agreement here..."></textarea>
-    <div class="row">
-      <label class="file-label">📎 Upload PDF / DOCX / TXT / Photo
-        <input type="file" id="fileInput" accept=".pdf,.docx,.txt,image/*" hidden>
-      </label>
-      <button class="big-btn" id="explainBtn">Explain this paper</button>
+    <div class="or">or your own paper</div>
+
+    <div class="tabs" role="tablist">
+      <button id="tabPaste" class="active" role="tab" aria-selected="true">Paste text</button>
+      <button id="tabUpload" role="tab" aria-selected="false">Upload file / photo</button>
     </div>
-    <div id="status"></div>
+    <div id="pastePanel">
+      <textarea id="paperText" aria-label="Paper text"
+        placeholder="Paste the full text of the notice, bill or agreement here..."></textarea>
+    </div>
+    <div id="uploadPanel" class="hidden">
+      <div class="upload-box">
+        <p>PDF, Word file, text file — or a clear photo of the paper.<br>
+           Photos are read on your device and never uploaded.</p>
+        <label class="file-label">Choose file or photo
+          <input type="file" id="fileInput" accept=".pdf,.docx,.txt,image/*" hidden>
+        </label>
+      </div>
+    </div>
+
+    <div class="step" style="margin-top:34px;margin-bottom:0"><span class="step-num">3</span>
+      <div><h2>Understand it</h2></div></div>
+    <button class="big-btn" id="explainBtn">Explain this paper</button>
+    <div id="status" role="status"></div>
   </section>
 
-  <section id="result" class="hidden">
+  <section class="card empty" id="emptyState">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#71808f"
+         stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/>
+    </svg>
+    <p>Your simple explanation will appear here.<br>
+       Tap a sample paper above to see how it works.</p>
+  </section>
+
+  <section class="card skeleton hidden" id="skeleton" aria-hidden="true">
+    <div class="sk sk-hero"></div>
+    <div class="sk sk-line sk-mid"></div>
+    <div class="sk sk-line"></div>
+    <div class="sk sk-line sk-short"></div>
+    <p>Reading your paper and writing it in simple words…</p>
+  </section>
+
+  <section class="card hidden" id="result">
     <h2 id="resultTitle">Explanation</h2>
     <div class="badge-row">
       <span class="doc-badge hidden" id="docBadge"></span>
@@ -238,43 +342,49 @@ $("fontSmall").onclick = function () {
     </div>
     <div class="next-action hidden" id="nextAction"></div>
     <div id="explanation"></div>
-    <div class="action-row">
-      <button class="action-btn" id="listenBtn">🔊 Listen</button>
-      <button class="action-btn hidden" id="stopBtn">⏹ Stop</button>
-      <button class="action-btn" id="copyBtn">📋 Copy summary</button>
-      <a class="action-btn" id="whatsappBtn" href="#" target="_blank" rel="noopener">💬 Share on WhatsApp</a>
-      <button class="action-btn" id="printBtn">🖨 Print / Save PDF</button>
-    </div>
-    <div id="actionStatus" style="font-size:15px;color:#5b3a22;min-height:22px"></div>
-    <h2 style="margin-top:22px">📌 Important facts</h2>
+
+    <h3 class="section-title">Important facts</h3>
     <table id="facts"></table>
+
     <div id="legalWrap">
-      <h2 style="margin-top:22px">🚨 Legal alerts — clauses that can affect you</h2>
+      <h3 class="section-title">Legal alerts — clauses that can affect you</h3>
       <div id="legalAlerts"></div>
     </div>
-    <div id="ignoredWrap">
-      <h2 style="margin-top:22px">🙈 What happens if you ignore this?</h2>
-      <div class="ignored-card" id="ifIgnored"></div>
+
+    <details class="fold" id="checklistWrap" open>
+      <summary>What you should do / carry</summary>
+      <div class="fold-body"><div id="checklist"></div></div>
+    </details>
+    <details class="fold" id="ignoredWrap">
+      <summary>What happens if you ignore this?</summary>
+      <div class="fold-body"><div class="ignored-card" id="ifIgnored"></div></div>
+    </details>
+    <details class="fold" id="glossaryWrap">
+      <summary>Hard words, simple meaning</summary>
+      <div class="fold-body"><div id="glossary"></div></div>
+    </details>
+    <details class="fold" id="riskyWrap">
+      <summary>Careful words in this paper</summary>
+      <div class="fold-body"><div id="risky"></div></div>
+    </details>
+
+    <div class="action-row">
+      <button class="action-btn" id="listenBtn">Listen</button>
+      <button class="action-btn hidden" id="stopBtn">Stop</button>
+      <button class="action-btn" id="copyBtn">Copy summary</button>
+      <a class="action-btn" id="whatsappBtn" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <button class="action-btn" id="printBtn">Print / Save PDF</button>
     </div>
-    <div id="checklistWrap">
-      <h2 style="margin-top:22px">✅ What you should do / carry</h2>
-      <div id="checklist"></div>
-    </div>
-    <div id="riskyWrap">
-      <h2 style="margin-top:22px">⚠️ Careful words in this paper</h2>
-      <div id="risky"></div>
-    </div>
-    <div id="glossaryWrap">
-      <h2 style="margin-top:22px">📖 Hard words, simple meaning</h2>
-      <div id="glossary"></div>
-    </div>
-    <div class="safety" id="safety" style="margin-top:18px"></div>
+    <div id="actionStatus"></div>
+    <div class="safety" id="safety"></div>
     <div class="engine" id="engine"></div>
   </section>
 
-  <section id="chatSection" class="hidden">
-    <h2>💬 Ask this paper</h2>
-    <p style="margin-top:0">Answers come only from your paper. If it is not written there, we will honestly say so.</p>
+  <section class="card hidden" id="chatSection">
+    <div class="step" style="margin-bottom:8px">
+      <div><h2>Ask this paper</h2>
+      <p>Answers come only from your paper. If it is not written there,
+         we will honestly say so.</p></div></div>
     <div class="suggest" id="suggest"></div>
     <div class="chat-row">
       <input id="question" type="text" placeholder="Example: What is the last date?">
@@ -285,7 +395,8 @@ $("fontSmall").onclick = function () {
 </main>
 
 <footer>
-  <div>⚠️ This is an explanation, not legal advice. For important decisions, check with the office that gave you this paper.</div>
+  <div>This is an explanation, not legal advice. For important decisions,
+       check with the office that gave you this paper.</div>
   <div style="margin-top:6px">Made for Edvinci AI Hackathon 2026 • PS-03</div>
 </footer>
 
@@ -295,7 +406,7 @@ $("fontSmall").onclick = function () {
 // ------------------------------------------------------------ sample papers
 var SAMPLES = [
   {
-    name: "⚡ Electricity Bill",
+    name: "Electricity Bill",
     desc: "Amount, due date and a disconnection warning",
     text: "TELANGANA STATE ELECTRICITY BOARD\nElectricity Bill for the month of November 2026.\n" +
       "Consumer Name: Ramesh Kumar. Service Number: 104822736.\n" +
@@ -308,7 +419,7 @@ var SAMPLES = [
       "For complaints call 1912 or visit the nearest electricity office with this bill."
   },
   {
-    name: "🏠 Rent Agreement",
+    name: "Rent Agreement",
     desc: "Deposit, rent, notice period and eviction rule",
     text: "RENTAL AGREEMENT\nThis agreement is between the owner, Sri Venkatesh Rao, and the tenant, " +
       "for the house at Plot 42, Madhapur, Hyderabad.\n" +
@@ -321,8 +432,8 @@ var SAMPLES = [
       "The tenant shall not sublet the house to any other person."
   },
   {
-    name: "🏛️ Government Notice — Ration Card",
-    desc: "Verification camp date and documents to carry",
+    name: "Government Notice",
+    desc: "Ration card camp date and documents to carry",
     text: "GOVERNMENT OF TELANGANA — CIVIL SUPPLIES DEPARTMENT\n" +
       "NOTICE: Ration Card Verification Camp\n" +
       "All ration card holders of Kukatpally mandal must attend the verification camp " +
@@ -377,6 +488,7 @@ SAMPLES.forEach(function (sample) {
     document.querySelectorAll(".sample").forEach(function (s) { s.classList.remove("active"); });
     b.classList.add("active");
     $("paperText").value = sample.text;
+    showTab("paste");
     explain();
   };
   $("samples").appendChild(b);
@@ -396,7 +508,8 @@ $("fileInput").addEventListener("change", function (e) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ filename: file.name, data: base64 })
     }).then(function (r) { return r.json(); }).then(function (out) {
-      if (out.error) { setStatus(out.error, true); return; }
+      $("skeleton").classList.add("hidden");
+    if (out.error) { setStatus(out.error, true); return; }
       $("paperText").value = out.text;
       setStatus("File read successfully. Now tap Explain.");
     }).catch(function () { setStatus("Could not read that file. Please paste the text instead.", true); });
@@ -444,7 +557,8 @@ function explain() {
   var btn = $("explainBtn");
   btn.disabled = true;
   btn.textContent = "Reading your paper...";
-  setStatus("Explaining in " + language + "...");
+  setStatus("");
+  $("skeleton").classList.remove("hidden");
   fetch("/api/explain", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -452,12 +566,14 @@ function explain() {
   }).then(function (r) { return r.json(); }).then(function (out) {
     btn.disabled = false;
     btn.textContent = "Explain this paper";
+    $("skeleton").classList.add("hidden");
     if (out.error) { setStatus(out.error, true); return; }
     setStatus("");
     renderResult(out);
   }).catch(function () {
     btn.disabled = false;
     btn.textContent = "Explain this paper";
+    $("skeleton").classList.add("hidden");
     setStatus("Network problem. Please check your internet and try again.", true);
   });
 }
@@ -472,7 +588,7 @@ function renderResult(out) {
   $("resultTitle").textContent = out.title || "Explanation";
   var docBadge = $("docBadge");
   if (out.doc_type) {
-    docBadge.textContent = "📄 " + out.doc_type;
+    docBadge.textContent = out.doc_type;
     docBadge.classList.remove("hidden");
   } else { docBadge.classList.add("hidden"); }
   renderDeadlineBadge(out);
@@ -480,7 +596,7 @@ function renderResult(out) {
     "https://wa.me/?text=" + encodeURIComponent(buildSummary());
   var na = $("nextAction");
   if (out.next_action) {
-    na.innerHTML = "<small>👉 Your next action</small>" + esc(out.next_action);
+    na.innerHTML = "<small>Your next action</small>" + esc(out.next_action);
     na.classList.remove("hidden");
   } else { na.classList.add("hidden"); }
   $("explanation").textContent = out.explanation || "";
@@ -502,7 +618,7 @@ function renderResult(out) {
   $("legalAlerts").innerHTML = alerts.map(function (a) {
     var sev = a.severity === "high" ? "high" : "medium";
     return "<div class='legal-card " + sev + "'>" +
-      "<span class='legal-badge'>" + (sev === "high" ? "🔴 High risk" : "🟠 Medium risk") + "</span>" +
+      "<span class='legal-badge'>" + (sev === "high" ? "High risk" : "Medium risk") + "</span>" +
       "<div class='legal-clause'>“" + esc(a.clause) + "”</div>" +
       "<div>" + esc(a.meaning) + "</div>" +
       (a.action ? "<div class='legal-action'>What to do: " + esc(a.action) + "</div>" : "") +
@@ -530,11 +646,12 @@ function renderResult(out) {
     return "<div class='risky'><b>" + esc(r.term) + "</b> — " + esc(r.meaning) + "</div>";
   }).join("");
 
-  $("safety").textContent = "⚠️ " + (out.safety ||
+  $("safety").textContent = (out.safety ||
     "This is an explanation, not legal advice.");
   $("engine").textContent = (out.engine ? "Explained by: " + out.engine : "") +
     (out.ai_error ? " — AI error: " + out.ai_error : "");
 
+  $("emptyState").classList.add("hidden");
   $("result").classList.remove("hidden");
   $("result").classList.remove("reveal"); void $("result").offsetWidth;
   $("result").classList.add("reveal");
@@ -589,11 +706,11 @@ function renderDeadlineBadge(out) {
     return;
   }
   var label, cls;
-  if (days < 0) { label = "⏰ Date passed " + Math.abs(days) + " day(s) ago"; cls = "red"; }
-  else if (days === 0) { label = "⏰ Last date is TODAY"; cls = "red"; }
-  else if (days === 1) { label = "⏰ Only 1 day left"; cls = "red"; }
+  if (days < 0) { label = "Date passed " + Math.abs(days) + " day(s) ago"; cls = "red"; }
+  else if (days === 0) { label = "Last date is TODAY"; cls = "red"; }
+  else if (days === 1) { label = "Only 1 day left"; cls = "red"; }
   else {
-    label = "⏰ " + days + " days left";
+    label = days + " days left";
     cls = days <= 3 ? "red" : (days <= 7 ? "amber" : "green");
   }
   badge.textContent = label;
@@ -735,6 +852,37 @@ function ask() {
 }
 $("askBtn").onclick = ask;
 $("question").addEventListener("keydown", function (e) { if (e.key === "Enter") ask(); });
+
+// ------------------------------------------------------------ paste / upload tabs
+function showTab(which) {
+  var paste = which === "paste";
+  $("pastePanel").classList.toggle("hidden", !paste);
+  $("uploadPanel").classList.toggle("hidden", paste);
+  $("tabPaste").classList.toggle("active", paste);
+  $("tabUpload").classList.toggle("active", !paste);
+  $("tabPaste").setAttribute("aria-selected", paste ? "true" : "false");
+  $("tabUpload").setAttribute("aria-selected", paste ? "false" : "true");
+}
+$("tabPaste").onclick = function () { showTab("paste"); };
+$("tabUpload").onclick = function () { showTab("upload"); };
+
+// ------------------------------------------------------------ font size toggle
+function applyFontSize(mode) {
+  document.body.classList.remove("fs-small", "fs-large");
+  if (mode === "large") document.body.classList.add("fs-large");
+  if (mode === "small") document.body.classList.add("fs-small");
+  try { localStorage.setItem("paperFontSize", mode); } catch (e) {}
+}
+var savedFont = "normal";
+try { savedFont = localStorage.getItem("paperFontSize") || "normal"; } catch (e) {}
+applyFontSize(savedFont);
+$("fontBig").onclick = function () {
+  applyFontSize(document.body.classList.contains("fs-large") ? "normal" : "large");
+};
+$("fontSmall").onclick = function () {
+  applyFontSize(document.body.classList.contains("fs-small") ? "normal" : "small");
+};
+
 </script>
 </body>
 </html>
