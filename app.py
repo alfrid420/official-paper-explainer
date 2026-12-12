@@ -17,6 +17,7 @@ import io
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 import zipfile
 from datetime import date, datetime
@@ -509,6 +510,17 @@ def chat_fallback(text, question, language="English"):
 
 
 # ---------------------------------------------------------------- Groq LLM
+def ai_error_text(e):
+    """Short, safe reason for an AI failure (never includes the key)."""
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            detail = e.read().decode("utf-8", "ignore")[:200]
+        except Exception:
+            detail = ""
+        return "HTTP %s %s" % (e.code, detail)
+    return "%s: %s" % (type(e).__name__, str(e)[:200])
+
+
 def groq_chat(messages):
     key = os.environ.get("GROQ_API_KEY", "").strip()
     if not key:
@@ -652,8 +664,11 @@ def explain_document(text, language="English"):
     if os.environ.get("GROQ_API_KEY", "").strip():
         try:
             return explain_with_llm(text, language)
-        except Exception:
-            pass  # fall through to the simple backup — never a blank page
+        except Exception as e:
+            result = explain_fallback(text, language)
+            result["ai_error"] = ai_error_text(e)
+            result["engine"] = "simple backup (AI call failed)"
+            return result
     return explain_fallback(text, language)
 
 
