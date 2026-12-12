@@ -612,7 +612,11 @@ def explain_with_llm(text, language, compact=False, model=None):
         "or section that is not in the document. Severity is \"high\" for "
         "eviction, legal action, disconnection, forfeit, termination and "
         "penalty; \"medium\" for the rest. Maximum " + str(max_alerts) +
-        " alerts, high first. "
+        " alerts, high first. Cover EVERY different risk category present "
+        "in the document (lock-in, deposit forfeit, penal interest, "
+        "eviction, indemnity, arbitration, escalation, waiver) — if the "
+        "document has 4 or more risky clauses, return at least 4 alerts, "
+        "never just one. "
         "If there are no such clauses, legal_alerts must be an empty list.\n"
         "Keep glossary to at most " + str(max_glossary) + " items.\n"
         "Reply with ONLY one valid JSON object, no other text. "
