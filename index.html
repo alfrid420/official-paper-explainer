@@ -28,7 +28,7 @@
   /* ---------- top bar ---------- */
   .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);
     backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .topbar-in{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;
+  .topbar-in{max-width:1440px;margin:0 auto;padding:12px 48px;display:flex;
     align-items:center;gap:12px}
   .logo{width:38px;height:38px;border-radius:11px;background:var(--ink);
     display:grid;place-items:center;flex-shrink:0}
@@ -40,18 +40,18 @@
     min-height:40px}
   .font-toggle button:hover{border-color:var(--accent);color:var(--accent-dark)}
 
-  main{max-width:860px;margin:0 auto;padding:34px 20px 56px}
+  main{max-width:1440px;margin:0 auto;padding:38px 48px 64px}
 
   /* ---------- hero ---------- */
-  .hero{text-align:center;padding:14px 6px 30px}
+  .hero{text-align:left;padding:10px 0 28px;max-width:900px}
   .hero h1{margin:0 0 10px;font-size:clamp(30px,6vw,44px);line-height:1.15;
     letter-spacing:-.02em;font-weight:800}
   .hero h1 .accent{color:var(--accent)}
-  .hero p{margin:0 auto;max-width:560px;color:var(--ink-soft);font-size:18px}
+  .hero p{margin:0;color:var(--ink-soft);font-size:18px}
 
   /* ---------- cards & steps ---------- */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);padding:26px;margin-bottom:20px}
+    box-shadow:var(--shadow);padding:32px;margin-bottom:24px}
   .step{display:flex;align-items:center;gap:13px;margin-bottom:18px}
   .step-num{width:32px;height:32px;border-radius:50%;background:var(--accent-tint);
     color:var(--accent-dark);font-weight:800;font-size:16px;display:grid;
@@ -196,7 +196,22 @@
   #actionStatus{font-size:15px;color:var(--muted);min-height:22px;margin-top:8px}
   .safety{margin-top:20px;color:var(--ink-soft);font-size:15px;background:#f3efe4;
     border-radius:12px;padding:14px 17px}
-  .engine{font-size:13px;color:var(--muted);margin-top:12px}
+  .engine{font-size:12px;color:var(--muted);opacity:.72;margin-top:10px}
+  .action-link{border:none;background:none;color:var(--muted);padding:11px 6px;
+    font-size:14px;font-weight:650;cursor:pointer;text-decoration:underline;
+    text-underline-offset:3px;min-height:46px}
+  .action-link:hover{color:var(--accent-dark)}
+
+  /* ---------- wide result layout ---------- */
+  .result-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.85fr);
+    gap:32px;align-items:start}
+  .result-main,.result-side{min-width:0}
+  .result-side .section-title{margin-top:0}
+  .result-side details.fold:first-of-type{margin-top:18px}
+  @media (max-width:900px){
+    .result-grid{grid-template-columns:1fr;gap:8px}
+    .result-side .section-title{margin-top:30px}
+  }
 
   /* ---------- chat ---------- */
   .suggest{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -217,11 +232,17 @@
   .msg .quote{margin-top:10px;border-left:4px solid var(--accent);padding:4px 0 4px 14px;
     font-size:16px;font-style:italic;color:var(--ink-soft)}
 
-  footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 36px;
-    max-width:700px;margin:0 auto;line-height:1.6}
+  footer{color:var(--muted);font-size:13px;padding:0 48px 36px;
+    max-width:1440px;margin:0 auto;line-height:1.6}
 
+  @media (max-width:900px){
+    main{padding:30px 24px 52px}
+    .topbar-in{padding-left:24px;padding-right:24px}
+    footer{padding-left:24px;padding-right:24px}
+  }
   @media (max-width:640px){
     main{padding:24px 14px 44px}
+    footer{padding-left:14px;padding-right:14px}
     .card{padding:21px 18px}
     .samples{grid-template-columns:1fr}
     .hero{padding-bottom:24px}
@@ -243,6 +264,7 @@
     .topbar,footer,.hero,.action-row,#chatSection,#emptyState,#skeleton,
     #inputCard,.engine{display:none!important}
     main{padding:0;max-width:none}
+    .result-grid{display:block}
     main>section{display:none!important}
     main>section#result{display:block!important;border:none;box-shadow:none;
       padding:0;margin:0}
@@ -266,7 +288,7 @@
       </svg>
     </div>
     <div class="brand">Official Paper Explainer
-      <small>Simple words, in your language</small></div>
+      <small>Simple words</small></div>
     <div class="font-toggle">
       <button id="fontSmall" aria-label="Smaller text">A−</button>
       <button id="fontBig" aria-label="Bigger text">A+</button>
@@ -276,43 +298,40 @@
 
 <main>
   <div class="hero">
-    <h1>Any official paper,<br><span class="accent">explained simply.</span></h1>
-    <p>Government notice, bill or agreement — understand what it says,
-       what it costs, and what you must do. In 5 Indian languages.</p>
+    <h1>Official paper, <span class="accent">explained simply.</span></h1>
+    <p>Bills, notices and agreements — in your language.</p>
   </div>
 
   <section class="card" id="inputCard">
     <div class="step"><span class="step-num">1</span>
-      <div><h2>Choose your language</h2></div></div>
+      <div><h2>Language</h2></div></div>
     <div class="pills" id="langPills"></div>
 
     <div class="step" style="margin-top:34px"><span class="step-num">2</span>
-      <div><h2>Add your paper</h2>
-      <p>Try a sample, or add your own below.</p></div></div>
+      <div><h2>Your paper</h2></div></div>
     <div class="samples" id="samples"></div>
-    <div class="or">or your own paper</div>
+    <div class="or">or</div>
 
     <div class="tabs" role="tablist">
-      <button id="tabPaste" class="active" role="tab" aria-selected="true">Paste text</button>
-      <button id="tabUpload" role="tab" aria-selected="false">Upload file / photo</button>
+      <button id="tabPaste" class="active" role="tab" aria-selected="true">Paste</button>
+      <button id="tabUpload" role="tab" aria-selected="false">Upload</button>
     </div>
     <div id="pastePanel">
       <textarea id="paperText" aria-label="Paper text"
-        placeholder="Paste the full text of the notice, bill or agreement here..."></textarea>
+        placeholder="Paste the paper text here..."></textarea>
     </div>
     <div id="uploadPanel" class="hidden">
       <div class="upload-box">
-        <p>PDF, Word file, text file — or a clear photo of the paper.<br>
-           Photos are read on your device and never uploaded.</p>
-        <label class="file-label">Choose file or photo
+        <p>PDF, Word, text or photo.</p>
+        <label class="file-label">Choose file
           <input type="file" id="fileInput" accept=".pdf,.docx,.txt,image/*" hidden>
         </label>
       </div>
     </div>
 
     <div class="step" style="margin-top:34px;margin-bottom:0"><span class="step-num">3</span>
-      <div><h2>Understand it</h2></div></div>
-    <button class="big-btn" id="explainBtn">Explain this paper</button>
+      <div><h2>Explain</h2></div></div>
+    <button class="big-btn" id="explainBtn">Explain</button>
     <div id="status" role="status"></div>
   </section>
 
@@ -322,8 +341,7 @@
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
       <path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/>
     </svg>
-    <p>Your simple explanation will appear here.<br>
-       Tap a sample paper above to see how it works.</p>
+    <p>Your explanation will appear here.</p>
   </section>
 
   <section class="card skeleton hidden" id="skeleton" aria-hidden="true">
@@ -331,49 +349,55 @@
     <div class="sk sk-line sk-mid"></div>
     <div class="sk sk-line"></div>
     <div class="sk sk-line sk-short"></div>
-    <p>Reading your paper and writing it in simple words…</p>
+    <p>Reading your paper…</p>
   </section>
 
   <section class="card hidden" id="result">
-    <h2 id="resultTitle">Explanation</h2>
-    <div class="badge-row">
-      <span class="doc-badge hidden" id="docBadge"></span>
-      <span class="deadline-badge hidden" id="deadlineBadge"></span>
+    <div class="result-grid">
+      <div class="result-main">
+        <h2 id="resultTitle">Explanation</h2>
+        <div class="badge-row">
+          <span class="doc-badge hidden" id="docBadge"></span>
+          <span class="deadline-badge hidden" id="deadlineBadge"></span>
+        </div>
+        <div class="next-action hidden" id="nextAction"></div>
+        <div id="explanation"></div>
+
+        <h3 class="section-title">Key facts</h3>
+        <table id="facts"></table>
+      </div>
+
+      <aside class="result-side">
+        <div id="legalWrap">
+          <h3 class="section-title">Legal alerts</h3>
+          <div id="legalAlerts"></div>
+        </div>
+
+        <details class="fold" id="checklistWrap" open>
+          <summary>Checklist</summary>
+          <div class="fold-body"><div id="checklist"></div></div>
+        </details>
+        <details class="fold" id="ignoredWrap">
+          <summary>If you ignore it</summary>
+          <div class="fold-body"><div class="ignored-card" id="ifIgnored"></div></div>
+        </details>
+        <details class="fold" id="glossaryWrap">
+          <summary>Hard words</summary>
+          <div class="fold-body"><div id="glossary"></div></div>
+        </details>
+        <details class="fold" id="riskyWrap">
+          <summary>Careful words</summary>
+          <div class="fold-body"><div id="risky"></div></div>
+        </details>
+      </aside>
     </div>
-    <div class="next-action hidden" id="nextAction"></div>
-    <div id="explanation"></div>
-
-    <h3 class="section-title">Important facts</h3>
-    <table id="facts"></table>
-
-    <div id="legalWrap">
-      <h3 class="section-title">Legal alerts — clauses that can affect you</h3>
-      <div id="legalAlerts"></div>
-    </div>
-
-    <details class="fold" id="checklistWrap" open>
-      <summary>What you should do / carry</summary>
-      <div class="fold-body"><div id="checklist"></div></div>
-    </details>
-    <details class="fold" id="ignoredWrap">
-      <summary>What happens if you ignore this?</summary>
-      <div class="fold-body"><div class="ignored-card" id="ifIgnored"></div></div>
-    </details>
-    <details class="fold" id="glossaryWrap">
-      <summary>Hard words, simple meaning</summary>
-      <div class="fold-body"><div id="glossary"></div></div>
-    </details>
-    <details class="fold" id="riskyWrap">
-      <summary>Careful words in this paper</summary>
-      <div class="fold-body"><div id="risky"></div></div>
-    </details>
 
     <div class="action-row">
       <button class="action-btn" id="listenBtn">Listen</button>
       <button class="action-btn hidden" id="stopBtn">Stop</button>
-      <button class="action-btn" id="copyBtn">Copy summary</button>
-      <a class="action-btn" id="whatsappBtn" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
-      <button class="action-btn" id="printBtn">Print / Save PDF</button>
+      <button class="action-link" id="copyBtn">Copy</button>
+      <a class="action-btn" id="whatsappBtn" href="#" target="_blank" rel="noopener">Share</a>
+      <button class="action-btn" id="printBtn">Print</button>
     </div>
     <div id="actionStatus"></div>
     <div class="safety" id="safety"></div>
@@ -382,12 +406,10 @@
 
   <section class="card hidden" id="chatSection">
     <div class="step" style="margin-bottom:8px">
-      <div><h2>Ask this paper</h2>
-      <p>Answers come only from your paper. If it is not written there,
-         we will honestly say so.</p></div></div>
+      <div><h2>Ask this paper</h2></div></div>
     <div class="suggest" id="suggest"></div>
     <div class="chat-row">
-      <input id="question" type="text" placeholder="Example: What is the last date?">
+      <input id="question" type="text" placeholder="Ask a question">
       <button id="askBtn">Ask</button>
     </div>
     <div id="chatLog"></div>
@@ -395,8 +417,7 @@
 </main>
 
 <footer>
-  <div>This is an explanation, not legal advice. For important decisions,
-       check with the office that gave you this paper.</div>
+  <div>Explanation only — not legal advice.</div>
   <div style="margin-top:6px">Made for Edvinci AI Hackathon 2026 • PS-03</div>
 </footer>
 
@@ -407,7 +428,7 @@
 var SAMPLES = [
   {
     name: "Electricity Bill",
-    desc: "Amount, due date and a disconnection warning",
+    desc: "Bill + due date",
     text: "TELANGANA STATE ELECTRICITY BOARD\nElectricity Bill for the month of November 2026.\n" +
       "Consumer Name: Ramesh Kumar. Service Number: 104822736.\n" +
       "Units consumed: 214 units. Energy charges: Rs. 1,286. Fixed charges: Rs. 120. " +
@@ -420,7 +441,7 @@ var SAMPLES = [
   },
   {
     name: "Rent Agreement",
-    desc: "Deposit, rent, notice period and eviction rule",
+    desc: "Deposit + notice",
     text: "RENTAL AGREEMENT\nThis agreement is between the owner, Sri Venkatesh Rao, and the tenant, " +
       "for the house at Plot 42, Madhapur, Hyderabad.\n" +
       "Monthly rent is Rs. 12,000, to be paid on or before the 5th of every month.\n" +
@@ -433,7 +454,7 @@ var SAMPLES = [
   },
   {
     name: "Government Notice",
-    desc: "Ration card camp date and documents to carry",
+    desc: "Camp + documents",
     text: "GOVERNMENT OF TELANGANA — CIVIL SUPPLIES DEPARTMENT\n" +
       "NOTICE: Ration Card Verification Camp\n" +
       "All ration card holders of Kukatpally mandal must attend the verification camp " +
@@ -556,7 +577,7 @@ function explain() {
   currentText = text;
   var btn = $("explainBtn");
   btn.disabled = true;
-  btn.textContent = "Reading your paper...";
+  btn.textContent = "Reading…";
   setStatus("");
   $("skeleton").classList.remove("hidden");
   fetch("/api/explain", {
@@ -565,14 +586,14 @@ function explain() {
     body: JSON.stringify({ text: text, language: language })
   }).then(function (r) { return r.json(); }).then(function (out) {
     btn.disabled = false;
-    btn.textContent = "Explain this paper";
+    btn.textContent = "Explain";
     $("skeleton").classList.add("hidden");
     if (out.error) { setStatus(out.error, true); return; }
     setStatus("");
     renderResult(out);
   }).catch(function () {
     btn.disabled = false;
-    btn.textContent = "Explain this paper";
+    btn.textContent = "Explain";
     $("skeleton").classList.add("hidden");
     setStatus("Network problem. Please check your internet and try again.", true);
   });

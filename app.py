@@ -521,15 +521,20 @@ def ai_error_text(e):
     return "%s: %s" % (type(e).__name__, str(e)[:200])
 
 
-def groq_chat(messages):
+def groq_chat(messages, json_mode=False, model=None, max_tokens=None):
     key = os.environ.get("GROQ_API_KEY", "").strip()
     if not key:
         raise RuntimeError("GROQ_API_KEY not set")
-    body = json.dumps({
-        "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
+    payload = {
+        "model": model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
         "messages": messages,
         "temperature": 0.2,
-    }).encode()
+    }
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
+    if max_tokens:
+        payload["max_tokens"] = max_tokens
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         "https://api.groq.com/openai/v1/chat/completions",
         data=body,
@@ -547,16 +552,47 @@ def groq_chat(messages):
 
 
 def parse_json_reply(reply):
-    cleaned = reply.strip()
-    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+    """Parse an AI JSON reply, tolerating common model formatting slips.
+
+    Translated explanations can contain literal line breaks inside strings,
+    and models occasionally emit code fences or trailing commas.  Try the
+    reply as-is first (with strict=False for control characters), then a
+    trailing-comma repair, before giving up so the caller can retry.
+    """
+    cleaned = str(reply or "").strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s*```$", "", cleaned)
     start, end = cleaned.find("{"), cleaned.rfind("}")
-    if start == -1 or end == -1:
+    if start == -1 or end == -1 or end < start:
         raise ValueError("AI reply was not JSON")
-    return json.loads(cleaned[start:end + 1])
+    candidate = cleaned[start:end + 1]
+    attempts = [candidate]
+    repaired = candidate
+    while True:
+        next_repaired = re.sub(r",\s*([}\]])", r"\1", repaired)
+        if next_repaired == repaired:
+            break
+        repaired = next_repaired
+    if repaired != candidate:
+        attempts.append(repaired)
+    last_error = None
+    for attempt in attempts:
+        try:
+            parsed = json.loads(attempt, strict=False)
+        except json.JSONDecodeError as e:
+            last_error = e
+            continue
+        if not isinstance(parsed, dict):
+            raise ValueError("AI reply JSON was not an object")
+        return parsed
+    raise last_error
 
 
-def explain_with_llm(text, language):
+def explain_with_llm(text, language, compact=False, model=None):
+    max_alerts = 4 if compact else 6
+    max_glossary = 5 if compact else 10
+    explanation_size = "at most 2 short simple paragraphs" if compact else "2-4 short simple paragraphs"
+    document_limit = 9000 if compact else 12000
     prompt = (
         "You explain official papers to ordinary people in very simple words.\n"
         "Use ONLY facts from the document below. Never invent a date, amount, "
@@ -575,9 +611,13 @@ def explain_with_llm(text, language):
         "should take or ask before signing/paying. Never invent a law, act "
         "or section that is not in the document. Severity is \"high\" for "
         "eviction, legal action, disconnection, forfeit, termination and "
-        "penalty; \"medium\" for the rest. Maximum 6 alerts, high first. "
+        "penalty; \"medium\" for the rest. Maximum " + str(max_alerts) +
+        " alerts, high first. "
         "If there are no such clauses, legal_alerts must be an empty list.\n"
-        "Reply with ONLY this JSON, no other text:\n"
+        "Keep glossary to at most " + str(max_glossary) + " items.\n"
+        "Reply with ONLY one valid JSON object, no other text. "
+        "Escape all quotes inside strings; no line breaks inside string values. "
+        "Use \\n only where a paragraph break is essential.\n"
         "{\"title\": \"...\", \"doc_type\": \"one of: Electricity bill, "
         "Rent agreement, Government notice, Bank notice, Legal notice, "
         "Other official paper\", "
@@ -589,7 +629,7 @@ def explain_with_llm(text, language):
         "paper does not say what happens if you ignore it.\", "
         "\"glossary\": [{\"word\": \"hard official word in the paper\", "
         "\"meaning\": \"plain meaning\"}], "
-        "\"explanation\": \"2-4 short simple paragraphs\", "
+        "\"explanation\": \"" + explanation_size + "\", "
         "\"key_facts\": [{\"label\": \"...\", \"value\": \"...\"}], "
         "\"checklist\": [\"step or document to carry\"], "
         "\"legal_alerts\": [{\"severity\": \"high|medium\", "
@@ -598,9 +638,11 @@ def explain_with_llm(text, language):
         "\"action\": \"what to do or ask\"}], "
         "\"risky_terms\": [{\"term\": \"...\", \"meaning\": \"plain meaning\"}], "
         "\"safety\": \"" + SAFETY + "\"}\n\n"
-        "DOCUMENT:\n" + text[:12000]
+        "DOCUMENT:\n" + text[:document_limit]
     )
-    result = parse_json_reply(groq_chat([{"role": "user", "content": prompt}]))
+    result = parse_json_reply(groq_chat(
+        [{"role": "user", "content": prompt}],
+        json_mode=True, model=model, max_tokens=3000))
     result.setdefault("title", guess_title(text))
     if result.get("doc_type") not in DOC_TYPES:
         result["doc_type"] = detect_doc_type(text)
@@ -613,7 +655,7 @@ def explain_with_llm(text, language):
     if not isinstance(alerts, list):
         alerts = find_legal_alerts(text)
     clean_alerts = []
-    for a in alerts[:6]:
+    for a in alerts[:max_alerts]:
         if not isinstance(a, dict) or not a.get("clause"):
             continue
         clean_alerts.append({
@@ -634,7 +676,7 @@ def explain_with_llm(text, language):
     else:
         result["glossary"] = [
             {"word": str(g["word"]), "meaning": str(g["meaning"])}
-            for g in glossary[:10]
+            for g in glossary[:max_glossary]
             if isinstance(g, dict) and g.get("word") and g.get("meaning")
         ] or find_glossary(text)
     result.setdefault("risky_terms", find_risky_terms(text))
@@ -667,13 +709,24 @@ def explain_document(text, language="English"):
     if language not in LANGUAGES:
         language = "English"
     if os.environ.get("GROQ_API_KEY", "").strip():
-        try:
-            return explain_with_llm(text, language)
-        except Exception as e:
-            result = explain_fallback(text, language)
-            result["ai_error"] = ai_error_text(e)
-            result["engine"] = "simple backup (AI call failed)"
-            return result
+        # Complex translated documents can produce malformed JSON.  Retry
+        # with a shorter prompt, then a smaller model, before falling back
+        # to English-only backup output.
+        attempts = [
+            {"compact": False, "model": None},
+            {"compact": True, "model": None},
+            {"compact": True, "model": "openai/gpt-oss-20b"},
+        ]
+        last_error = None
+        for attempt in attempts:
+            try:
+                return explain_with_llm(text, language, **attempt)
+            except Exception as e:
+                last_error = e
+        result = explain_fallback(text, language)
+        result["ai_error"] = ai_error_text(last_error)
+        result["engine"] = "simple backup (AI call failed)"
+        return result
     return explain_fallback(text, language)
 
 
