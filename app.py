@@ -647,6 +647,12 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
     result = parse_json_reply(groq_chat(
         [{"role": "user", "content": prompt}],
         json_mode=json_mode, model=model, max_tokens=3000))
+    # Incomplete AI replies (no explanation / no key facts) count as a
+    # failed attempt so the retry sequence tries the next mode/model.
+    if not str(result.get("explanation", "")).strip():
+        raise ValueError("AI reply missing explanation")
+    if not isinstance(result.get("key_facts"), list) or not result["key_facts"]:
+        raise ValueError("AI reply missing key_facts")
     result.setdefault("title", guess_title(text))
     if result.get("doc_type") not in DOC_TYPES:
         result["doc_type"] = detect_doc_type(text)

@@ -311,7 +311,7 @@ class TestRobustAiJson(unittest.TestCase):
             "if_ignored": "The paper does not say what happens if you ignore it.",
             "glossary": [],
             "explanation": "Simple explanation.",
-            "key_facts": [],
+            "key_facts": [{"label": "Rent", "value": "Rs. 65,000"}],
             "checklist": [],
             "legal_alerts": [],
             "risky_terms": [],
