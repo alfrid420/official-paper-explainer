@@ -588,7 +588,7 @@ def parse_json_reply(reply):
     raise last_error
 
 
-def explain_with_llm(text, language, compact=False, model=None):
+def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
     max_alerts = 4 if compact else 6
     max_glossary = 5 if compact else 10
     explanation_size = "at most 2 short simple paragraphs" if compact else "2-4 short simple paragraphs"
@@ -646,7 +646,7 @@ def explain_with_llm(text, language, compact=False, model=None):
     )
     result = parse_json_reply(groq_chat(
         [{"role": "user", "content": prompt}],
-        json_mode=True, model=model, max_tokens=3000))
+        json_mode=json_mode, model=model, max_tokens=3000))
     result.setdefault("title", guess_title(text))
     if result.get("doc_type") not in DOC_TYPES:
         result["doc_type"] = detect_doc_type(text)
@@ -717,9 +717,10 @@ def explain_document(text, language="English"):
         # with a shorter prompt, then a smaller model, before falling back
         # to English-only backup output.
         attempts = [
-            {"compact": False, "model": None},
-            {"compact": True, "model": None},
-            {"compact": True, "model": "openai/gpt-oss-20b"},
+            {"compact": False, "model": None, "json_mode": True},
+            {"compact": True, "model": None, "json_mode": False},
+            {"compact": True, "model": "openai/gpt-oss-20b", "json_mode": False},
+            {"compact": True, "model": "openai/gpt-oss-20b", "json_mode": True},
         ]
         last_error = None
         for attempt in attempts:

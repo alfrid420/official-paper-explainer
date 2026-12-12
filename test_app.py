@@ -244,3 +244,118 @@ class TestFinalPolish(unittest.TestCase):
         words = {g["word"] for g in out["glossary"]}
         self.assertIn("notice period", words)
         self.assertIn("security deposit", words)
+
+
+class TestRobustAiJson(unittest.TestCase):
+    def test_parse_trailing_commas(self):
+        import app
+        parsed = app.parse_json_reply(
+            '{"title": "Agreement", "key_facts": [{"label": "Rent", "value": "Rs. 65,000",},],}'
+        )
+        self.assertEqual(parsed["title"], "Agreement")
+        self.assertEqual(parsed["key_facts"][0]["value"], "Rs. 65,000")
+
+    def test_parse_code_fences(self):
+        import app
+        parsed = app.parse_json_reply('```json\n{"title": "Notice"}\n```')
+        self.assertEqual(parsed, {"title": "Notice"})
+
+    def test_parse_embedded_newline_strict_false(self):
+        import app
+        parsed = app.parse_json_reply(
+            '{"explanation": "First line\nsecond line", "title": "Agreement"}'
+        )
+        self.assertIn("second line", parsed["explanation"])
+
+    def test_groq_explain_request_uses_json_mode_and_token_cap(self):
+        import io
+        import json
+        from unittest.mock import patch
+        import app
+
+        captured = {}
+
+        class FakeResponse(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                self.close()
+
+        def fake_urlopen(req, timeout=0):
+            captured["payload"] = json.loads(req.data.decode())
+            body = json.dumps({
+                "choices": [{"message": {"content": '{"title": "Agreement"}'}}]
+            }).encode()
+            return FakeResponse(body)
+
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}), \
+                patch.object(app.urllib.request, "urlopen", fake_urlopen):
+            reply = app.groq_chat(
+                [{"role": "user", "content": "Explain"}],
+                json_mode=True, max_tokens=3000)
+        self.assertEqual(reply, '{"title": "Agreement"}')
+        self.assertEqual(captured["payload"]["response_format"],
+                         {"type": "json_object"})
+        self.assertEqual(captured["payload"]["max_tokens"], 3000)
+
+    def test_explain_retries_compact_after_bad_json(self):
+        import json
+        from unittest.mock import patch
+        import app
+
+        valid = json.dumps({
+            "title": "Agreement",
+            "doc_type": "Rent agreement",
+            "next_action": "Read the alerts before signing.",
+            "if_ignored": "The paper does not say what happens if you ignore it.",
+            "glossary": [],
+            "explanation": "Simple explanation.",
+            "key_facts": [],
+            "checklist": [],
+            "legal_alerts": [],
+            "risky_terms": [],
+            "safety": app.SAFETY,
+        })
+        calls = []
+
+        def fake_groq(messages, **kwargs):
+            calls.append((messages[0]["content"], kwargs))
+            if len(calls) == 1:
+                return '{"explanation": "broken "quote" here"}'
+            return valid
+
+        long_text = ("Rent agreement. Monthly rent is Rs. 65,000. " * 400)
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}), \
+                patch.object(app, "groq_chat", fake_groq):
+            out = app.explain_document(long_text, "Telugu")
+
+        self.assertEqual(out["engine"], "AI model (Groq)")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual([call[1]["json_mode"] for call in calls], [True, False])
+        self.assertTrue(all(call[1]["max_tokens"] == 3000 for call in calls))
+        self.assertIn("Maximum 4 alerts", calls[1][0])
+        self.assertIn("at most 5 items", calls[1][0])
+        self.assertIn("at most 2 short simple paragraphs", calls[1][0])
+        self.assertIn("Escape all quotes inside strings", calls[1][0])
+        # Compact retry truncates the document portion to 9000 characters.
+        self.assertLess(len(calls[1][0]), len(calls[0][0]))
+
+    def test_explain_falls_back_only_after_four_attempts(self):
+        from unittest.mock import patch
+        import app
+
+        calls = []
+
+        def always_bad(messages, **kwargs):
+            calls.append(kwargs)
+            return "not json"
+
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}), \
+                patch.object(app, "groq_chat", always_bad):
+            out = app.explain_document(ELECTRICITY_BILL, "Telugu")
+
+        self.assertEqual(len(calls), 4)
+        self.assertEqual(calls[2]["model"], "openai/gpt-oss-20b")
+        self.assertEqual(out["engine"], "simple backup (AI call failed)")
+        self.assertIn("ai_error", out)
