@@ -354,7 +354,7 @@
       <div id="uploadPanel" class="hidden">
         <div class="upload-box">
           <p>PDF, Word, text or photo.</p>
-          <label class="file-label">Choose file
+          <label class="file-label" id="fileLabel">Choose file
             <input type="file" id="fileInput" accept=".pdf,.docx,.txt,image/*" hidden>
           </label>
         </div>
@@ -543,6 +543,8 @@ SAMPLES.forEach(function (sample) {
 $("fileInput").addEventListener("change", function (e) {
   var file = e.target.files[0];
   if (!file) return;
+  $("fileLabel").firstChild.textContent = "📄 " + file.name + " ";
+  setStatus("Selected: " + file.name);
   if (file.type && file.type.indexOf("image/") === 0) { ocrPhoto(file); return; }
   setStatus("Reading your file...");
   var reader = new FileReader();
@@ -556,7 +558,7 @@ $("fileInput").addEventListener("change", function (e) {
       $("skeleton").classList.add("hidden");
     if (out.error) { setStatus(out.error, true); return; }
       $("paperText").value = out.text;
-      setStatus("File read successfully. Now tap Explain.");
+      setStatus("✓ " + file.name + " read. Now tap Explain.");
     }).catch(function () { setStatus("Could not read that file. Please paste the text instead.", true); });
   };
   reader.readAsDataURL(file);

@@ -666,7 +666,7 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
     info = deadline_info(text)
     result["deadline_date"] = info["deadline_date"]
     result["days_left"] = info["days_left"]
-    result.setdefault("key_facts", [])
+    result["key_facts"] = result.get("key_facts", [])[:6] if isinstance(result.get("key_facts"), list) else []
     result.setdefault("checklist", [])
     alerts = result.get("legal_alerts")
     if not isinstance(alerts, list):
