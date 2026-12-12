@@ -656,7 +656,7 @@ def explain_with_llm(text, language, compact=False, model=None, json_mode=True):
     if not isinstance(result.get("key_facts"), list) or not result["key_facts"]:
         raise ValueError("AI reply missing key_facts")
     if language != "English":
-        sample = str(result.get("next_action", "")) + " " + " ".join(
+        sample = str(result.get("explanation", "")) + " " + str(result.get("next_action", "")) + " " + " ".join(
             str(a.get("meaning", "")) for a in result.get("legal_alerts", [])
             if isinstance(a, dict))
         letters = [c for c in sample if c.isalpha()]

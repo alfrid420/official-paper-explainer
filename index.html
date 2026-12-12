@@ -792,27 +792,56 @@ $("listenBtn").onclick = function () {
     actionStatus("Read-aloud is not supported in this browser.");
     return;
   }
-  window.speechSynthesis.cancel();
-  var parts = [currentResult.title || "", currentResult.explanation || ""];
-  (currentResult.key_facts || []).forEach(function (f) {
-    parts.push(f.label + ": " + f.value);
-  });
-  var utter = new SpeechSynthesisUtterance(parts.join(". "));
-  utter.lang = SPEECH_LANG[currentLanguage] || "en-IN";
-  utter.rate = 0.95;
-  var voices = window.speechSynthesis.getVoices();
-  for (var i = 0; i < voices.length; i++) {
-    if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(utter.lang.toLowerCase()) === 0) {
-      utter.voice = voices[i]; break;
+  var langCode = SPEECH_LANG[currentLanguage] || "en-IN";
+  var prefix = langCode.split("-")[0];
+  function speakNow() {
+    window.speechSynthesis.cancel();
+    var voices = window.speechSynthesis.getVoices();
+    var voice = null;
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix) === 0) {
+        voice = voices[i]; break;
+      }
     }
+    if (!voice && currentLanguage !== "English") {
+      actionStatus("No " + currentLanguage + " voice on this device. " +
+        "Install it in your phone/computer speech settings, then try again.");
+      return;
+    }
+    // Speak only the translated text: next action + explanation.
+    // (Title/key-fact labels can be English and made it sound English.)
+    var text = [currentResult.next_action || "", currentResult.explanation || ""]
+      .join(". ");
+    var chunks = text.match(/[^.!?।]+[.!?।]?/g) || [text];
+    var done = 0;
+    chunks.forEach(function (chunk) {
+      if (!chunk.trim()) return;
+      var utter = new SpeechSynthesisUtterance(chunk.trim());
+      utter.lang = langCode;
+      utter.rate = 0.95;
+      if (voice) utter.voice = voice;
+      utter.onend = utter.onerror = function () {
+        done++;
+        if (done >= chunks.length) {
+          $("stopBtn").classList.add("hidden");
+          actionStatus("");
+        }
+      };
+      window.speechSynthesis.speak(utter);
+    });
+    $("stopBtn").classList.remove("hidden");
+    actionStatus("Reading aloud in " + currentLanguage + "...");
   }
-  utter.onend = utter.onerror = function () {
-    $("stopBtn").classList.add("hidden");
-    actionStatus("");
-  };
-  window.speechSynthesis.speak(utter);
-  $("stopBtn").classList.remove("hidden");
-  actionStatus("Reading aloud in " + currentLanguage + "...");
+  // Voices load asynchronously in Chrome; wait for them first.
+  if (window.speechSynthesis.getVoices().length === 0) {
+    window.speechSynthesis.onvoiceschanged = function () {
+      window.speechSynthesis.onvoiceschanged = null;
+      speakNow();
+    };
+    setTimeout(speakNow, 600);
+  } else {
+    speakNow();
+  }
 };
 $("stopBtn").onclick = function () {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
