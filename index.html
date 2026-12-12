@@ -532,7 +532,8 @@ function renderResult(out) {
 
   $("safety").textContent = "⚠️ " + (out.safety ||
     "This is an explanation, not legal advice.");
-  $("engine").textContent = out.engine ? "Explained by: " + out.engine : "";
+  $("engine").textContent = (out.engine ? "Explained by: " + out.engine : "") +
+    (out.ai_error ? " — AI error: " + out.ai_error : "");
 
   $("result").classList.remove("hidden");
   $("result").classList.remove("reveal"); void $("result").offsetWidth;
