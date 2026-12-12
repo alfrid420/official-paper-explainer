@@ -7,7 +7,7 @@ One simple Python file, no web framework.
 - /api/chat    : answer questions ONLY from the paper, with a quote
 - /api/extract : pull text out of an uploaded PDF / DOCX / TXT file
 
-If GROQ_API_KEY is set, an AI model (Groq, llama-3.3-70b-versatile)
+If GROQ_API_KEY is set, an AI model (Groq, openai/gpt-oss-120b)
 writes the explanation. If not, a simple rule-based backup still pulls
 out dates, amounts, deadlines and risky words, so the page never breaks.
 """
@@ -526,7 +526,7 @@ def groq_chat(messages):
     if not key:
         raise RuntimeError("GROQ_API_KEY not set")
     body = json.dumps({
-        "model": "llama-3.3-70b-versatile",
+        "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
         "messages": messages,
         "temperature": 0.2,
     }).encode()

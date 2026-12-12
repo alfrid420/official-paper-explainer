@@ -69,7 +69,7 @@ paper for OCR.
 
 - One Python file (`app.py`, standard library only) serves the page and
   three small APIs: `/api/explain`, `/api/chat`, `/api/extract`.
-- If a **Groq API key** is set, the AI model `llama-3.3-70b-versatile`
+- If a **Groq API key** is set, the AI model `openai/gpt-oss-120b`
   reads the paper and returns the explanation, facts, legal alerts,
   checklist and risky words in the chosen language, under a strict rule:
   *only facts from the document, "Not mentioned" for anything missing,
